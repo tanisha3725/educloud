@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.title }} · EduCloud{% endblock %}
+{% block content %}
+<a href="{{ url_for('docs.index') }}">&larr; Back to my documents</a>
+<h4 class="mt-2">{{ doc.title }}</h4>
+<p class="text-muted">{{ doc.category }} · created {{ doc.created_at }} UTC</p>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-header">Versions</div>
+  <table class="table mb-0">
+    <thead><tr><th>Version</th><th>File name</th><th>Size</th><th>Uploaded (UTC)</th><th></th></tr></thead>
+    <tbody>
+    {% for v in versions %}
+      <tr>
+        <td>v{{ v.version_no }}{% if loop.first %} <span class="badge bg-success">latest</span>{% endif %}</td>
+        <td>{{ v.filename }}</td>
+        <td>{{ v.size_bytes|filesizeformat }}</td>
+        <td>{{ v.uploaded_at }}</td>
+        <td><a class="btn btn-sm btn-outline-primary"
+               href="{{ url_for('docs.download', doc_id=doc.id, version=v.version_no) }}">Download</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <h6>Upload a new version</h6>
+  <form method="post" action="{{ url_for('docs.new_version', doc_id=doc.id) }}"
+        enctype="multipart/form-data" class="d-flex gap-2">
+    <input type="file" name="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.docx" required>
+    <button class="btn btn-primary">Upload</button>
+  </form>
+</div></div>
+
+<form method="post" action="{{ url_for('docs.delete', doc_id=doc.id) }}"
+      onsubmit="return confirm('Delete this document and ALL its versions permanently?');">
+  <button class="btn btn-outline-danger">Delete document</button>
+</form>
+{% endblock %}

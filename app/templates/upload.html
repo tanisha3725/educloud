@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Upload · EduCloud{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6">
+  <div class="card shadow-sm"><div class="card-body p-4">
+    <h4 class="mb-3">Upload a document</h4>
+    <form method="post" enctype="multipart/form-data">
+      <div class="mb-3"><label class="form-label">Title</label>
+        <input name="title" class="form-control" placeholder="e.g. 10th Marksheet" required></div>
+      <div class="mb-3"><label class="form-label">Category</label>
+        <select name="category" class="form-select" required>
+          {% for c in categories %}<option>{{ c }}</option>{% endfor %}
+        </select></div>
+      <div class="mb-3"><label class="form-label">File (PDF, JPG, PNG or DOCX, max 10 MB)</label>
+        <input type="file" name="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.docx" required></div>
+      <button class="btn btn-primary w-100">Upload</button>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

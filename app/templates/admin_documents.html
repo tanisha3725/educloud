@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Admin · Documents{% endblock %}
+{% block content %}
+<h4 class="mb-1">Admin · All Documents</h4>
+<p class="text-muted small">For privacy, admins can see document details but cannot open or download students' files.</p>
+<table class="table bg-white shadow-sm">
+  <thead><tr><th>Title</th><th>Owner</th><th>Category</th><th>Versions</th><th>Size</th><th>Updated (UTC)</th></tr></thead>
+  <tbody>
+  {% for d in docs %}
+    <tr><td>{{ d.title }}</td><td>{{ d.email }}</td><td>{{ d.category }}</td>
+        <td>{{ d.versions }}</td><td>{{ d.storage|filesizeformat }}</td><td>{{ d.updated_at }}</td></tr>
+  {% else %}
+    <tr><td colspan="6" class="text-muted">No documents yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

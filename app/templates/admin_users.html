@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Admin · Users{% endblock %}
+{% block content %}
+<h4 class="mb-3">Admin · Users</h4>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card text-center shadow-sm"><div class="card-body">
+    <div class="fs-3 fw-bold">{{ users|length }}</div>Users</div></div></div>
+  <div class="col-md-4"><div class="card text-center shadow-sm"><div class="card-body">
+    <div class="fs-3 fw-bold">{{ totals.docs }}</div>Documents ({{ totals.versions }} versions)</div></div></div>
+  <div class="col-md-4"><div class="card text-center shadow-sm"><div class="card-body">
+    <div class="fs-3 fw-bold">{{ totals.storage|filesizeformat }}</div>Storage used</div></div></div>
+</div>
+<table class="table bg-white shadow-sm">
+  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Docs</th><th>Storage</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td>
+      <td>{{ u.doc_count }}</td><td>{{ u.storage|filesizeformat }}</td>
+      <td>{% if u.is_active %}<span class="badge bg-success">Active</span>
+          {% else %}<span class="badge bg-secondary">Deactivated</span>{% endif %}</td>
+      <td>{% if u.id != current_user.id %}
+        <form method="post" action="{{ url_for('admin.toggle_user', user_id=u.id) }}">
+          <button class="btn btn-sm {{ 'btn-outline-danger' if u.is_active else 'btn-outline-success' }}">
+            {{ 'Deactivate' if u.is_active else 'Activate' }}</button>
+        </form>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
