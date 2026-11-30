@@ -52,7 +52,7 @@ def create_app(test_config=None):
 
     @app.route("/health")
     def health():
-        return jsonify(status="ok")
+        return jsonify(status="broken")
 
     @app.route("/version")
     def version():
