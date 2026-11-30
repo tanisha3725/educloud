@@ -7,8 +7,8 @@ pipeline {
     }
 
     environment {
-        APP_HOST        = 'deploy@CHANGE-ME-APP-PRIVATE-IP'
-        ARTIFACT_BUCKET = 'CHANGE-ME-ARTIFACTS-BUCKET'
+        APP_HOST        = 'deploy@172.31.8.158'
+        ARTIFACT_BUCKET = 'educlouds-artifacts-tanisha-34'
         BUILD_FILE      = "educloud-${env.BUILD_NUMBER}.tar.gz"
     }
 
