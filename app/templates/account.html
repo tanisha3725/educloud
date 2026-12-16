@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}My Account · EduCloud{% endblock %}
+{% block content %}
+<h4 class="mb-1">My Account</h4>
+<p class="text-muted">{{ current_user.name }} · {{ current_user.email }} · {{ current_user.role }}</p>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card shadow-sm"><div class="card-body">
+      <h5 class="mb-3">Change password</h5>
+      <form method="post" action="{{ url_for('account.change_password') }}">
+        <div class="mb-3"><label class="form-label">Current password</label>
+          <input type="password" name="current_password" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">New password (min 8 characters)</label>
+          <input type="password" name="new_password" class="form-control" minlength="8" required></div>
+        <div class="mb-3"><label class="form-label">Confirm new password</label>
+          <input type="password" name="confirm_password" class="form-control" required></div>
+        <button class="btn btn-primary">Change password</button>
+      </form>
+    </div></div>
+  </div>
+
+  <div class="col-md-6">
+    {% if current_user.is_admin %}
+      <div class="alert alert-secondary">The admin account cannot be deleted.</div>
+    {% else %}
+    <div class="card border-danger shadow-sm"><div class="card-body">
+      <h5 class="text-danger mb-3">Delete my account</h5>
+      <p class="small">This permanently deletes your student account, your history and all
+        <strong>{{ doc_count }}</strong> document(s) with every version. This cannot be undone.</p>
+      <form method="post" action="{{ url_for('account.delete_account') }}"
+            onsubmit="return confirm('Permanently delete your account and ALL your documents? This cannot be undone.');">
+        <div class="mb-3"><label class="form-label">Enter your password to confirm</label>
+          <input type="password" name="password" class="form-control" required></div>
+        <button class="btn btn-danger">Delete my account permanently</button>
+      </form>
+    </div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

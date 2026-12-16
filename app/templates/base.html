@@ -21,6 +21,7 @@
             <a class="nav-link" href="{{ url_for('docs.upload') }}">Upload</a>
             <a class="nav-link" href="{{ url_for('docs.history') }}">History</a>
           {% endif %}
+          <a class="nav-link" href="{{ url_for('account.settings') }}">Account</a>
           <a class="nav-link" href="{{ url_for('auth.logout') }}">Logout ({{ current_user.name }})</a>
         {% else %}
           <a class="nav-link" href="{{ url_for('auth.login') }}">Login</a>

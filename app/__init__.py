@@ -4,6 +4,7 @@ from flask import Flask, jsonify, render_template
 
 from . import db
 from .admin import bp as admin_bp
+from .accounts import bp as account_bp
 from .auth import bp as auth_bp, login_manager
 from .documents import bp as docs_bp
 from .storage import make_storage
@@ -49,6 +50,7 @@ def create_app(test_config=None):
     app.register_blueprint(auth_bp)
     app.register_blueprint(docs_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(account_bp)
 
     @app.route("/health")
     def health():

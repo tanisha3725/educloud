@@ -173,3 +173,55 @@ def test_admin_can_delete_inappropriate_document(client, app):
     r = client.post(f"/documents/{doc_id}/delete", follow_redirects=True)
     assert b"Document deleted" in r.data
     assert client.get(f"/documents/{doc_id}").status_code == 404
+
+
+def test_change_password(client):
+    register(client, "Asha", "asha@example.com")
+    login(client, "asha@example.com")
+    r = client.post("/account/password", data={
+        "current_password": "password123", "new_password": "newpass456", "confirm_password": "newpass456",
+    }, follow_redirects=True)
+    assert b"Password changed successfully" in r.data
+    client.get("/logout")
+    assert b"Invalid email or password" in login(client, "asha@example.com", "password123").data
+    assert b"My Documents" in login(client, "asha@example.com", "newpass456").data
+
+
+def test_change_password_wrong_current_rejected(client):
+    register(client, "Asha", "asha@example.com")
+    login(client, "asha@example.com")
+    r = client.post("/account/password", data={
+        "current_password": "wrongpass1", "new_password": "newpass456", "confirm_password": "newpass456",
+    }, follow_redirects=True)
+    assert b"Current password is incorrect" in r.data
+
+
+def test_delete_account_needs_correct_password(client, app):
+    register(client, "Asha", "asha@example.com")
+    login(client, "asha@example.com")
+    upload(client)
+    r = client.post("/account/delete", data={"password": "wrongpass1"}, follow_redirects=True)
+    assert b"Password is incorrect" in r.data
+    with app.app_context():
+        assert get_db().execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"] == 1
+
+
+def test_delete_account_removes_user_and_documents(client, app):
+    register(client, "Asha", "asha@example.com")
+    login(client, "asha@example.com")
+    upload(client)
+    r = client.post("/account/delete", data={"password": "password123"}, follow_redirects=True)
+    assert b"permanently deleted" in r.data
+    with app.app_context():
+        conn = get_db()
+        assert conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"] == 0
+        assert conn.execute("SELECT COUNT(*) AS n FROM documents").fetchone()["n"] == 0
+        assert conn.execute("SELECT COUNT(*) AS n FROM versions").fetchone()["n"] == 0
+    assert b"Invalid email or password" in login(client, "asha@example.com").data
+
+
+def test_admin_cannot_delete_own_account(client, app):
+    register(client, "Admin", "admin@example.com")
+    make_admin(app, "admin@example.com")
+    login(client, "admin@example.com")
+    assert client.post("/account/delete", data={"password": "password123"}).status_code == 403
