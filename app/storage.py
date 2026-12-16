@@ -18,11 +18,12 @@ class S3Storage:
         response = self.client.put_object(Bucket=self.bucket, Key=key, Body=data, ContentType=content_type)
         return response.get("VersionId", "null")
 
-    def download_response(self, key, version_id, filename):
+    def download_response(self, key, version_id, filename, inline=False):
+        disposition = "inline" if inline else "attachment"
         params = {
             "Bucket": self.bucket,
             "Key": key,
-            "ResponseContentDisposition": f'attachment; filename="{filename}"',
+            "ResponseContentDisposition": f'{disposition}; filename="{filename}"',
         }
         if version_id and version_id != "null":
             params["VersionId"] = version_id
@@ -54,8 +55,8 @@ class LocalStorage:
             f.write(data)
         return version_id
 
-    def download_response(self, key, version_id, filename):
-        return send_file(self._path(key, version_id), as_attachment=True, download_name=filename)
+    def download_response(self, key, version_id, filename, inline=False):
+        return send_file(self._path(key, version_id), as_attachment=not inline, download_name=filename)
 
     def delete_versions(self, key, version_ids):
         for version_id in version_ids:

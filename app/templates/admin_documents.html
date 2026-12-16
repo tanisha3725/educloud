@@ -2,15 +2,17 @@
 {% block title %}Admin · Documents{% endblock %}
 {% block content %}
 <h4 class="mb-1">Admin · All Documents</h4>
-<p class="text-muted small">For privacy, admins can see document details but cannot open or download students' files.</p>
+<p class="text-muted small">Admins can open, view and remove any document for moderation, but cannot download copies.
+  Every admin access is recorded in the activity log and shown in the owner's history.</p>
 <table class="table bg-white shadow-sm">
-  <thead><tr><th>Title</th><th>Owner</th><th>Category</th><th>Versions</th><th>Size</th><th>Updated (UTC)</th></tr></thead>
+  <thead><tr><th>Title</th><th>Uploaded by</th><th>Category</th><th>Versions</th><th>Size</th><th>Updated (UTC)</th><th></th></tr></thead>
   <tbody>
   {% for d in docs %}
     <tr><td>{{ d.title }}</td><td>{{ d.email }}</td><td>{{ d.category }}</td>
-        <td>{{ d.versions }}</td><td>{{ d.storage|filesizeformat }}</td><td>{{ d.updated_at }}</td></tr>
+        <td>{{ d.versions }}</td><td>{{ d.storage|filesizeformat }}</td><td>{{ d.updated_at }}</td>
+        <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('docs.detail', doc_id=d.id) }}">Open</a></td></tr>
   {% else %}
-    <tr><td colspan="6" class="text-muted">No documents yet.</td></tr>
+    <tr><td colspan="7" class="text-muted">No documents yet.</td></tr>
   {% endfor %}
   </tbody>
 </table>

@@ -1,9 +1,19 @@
 {% extends "base.html" %}
 {% block title %}{{ doc.title }} · EduCloud{% endblock %}
 {% block content %}
-<a href="{{ url_for('docs.index') }}">&larr; Back to my documents</a>
+{% if is_owner %}
+  <a href="{{ url_for('docs.index') }}">&larr; Back to my documents</a>
+{% else %}
+  <a href="{{ url_for('admin.documents') }}">&larr; Back to all documents</a>
+  <div class="alert alert-warning mt-2 mb-0">
+    Admin view (moderation): you can view documents but not download them. Every access is recorded in the activity log and shown in the owner's history.
+  </div>
+{% endif %}
 <h4 class="mt-2">{{ doc.title }}</h4>
-<p class="text-muted">{{ doc.category }} · created {{ doc.created_at }} UTC</p>
+<p class="text-muted">
+  {{ doc.category }} · created {{ doc.created_at }} UTC
+  {% if not is_owner %} · owner: {{ owner.name }} ({{ owner.email }}){% endif %}
+</p>
 
 <div class="card shadow-sm mb-3">
   <div class="card-header">Versions</div>
@@ -16,14 +26,21 @@
         <td>{{ v.filename }}</td>
         <td>{{ v.size_bytes|filesizeformat }}</td>
         <td>{{ v.uploaded_at }}</td>
-        <td><a class="btn btn-sm btn-outline-primary"
-               href="{{ url_for('docs.download', doc_id=doc.id, version=v.version_no) }}">Download</a></td>
+        <td class="text-end">
+          <a class="btn btn-sm btn-outline-secondary" target="_blank"
+             href="{{ url_for('docs.view', doc_id=doc.id, version=v.version_no) }}">View</a>
+          {% if is_owner %}
+          <a class="btn btn-sm btn-outline-primary"
+             href="{{ url_for('docs.download', doc_id=doc.id, version=v.version_no) }}">Download</a>
+          {% endif %}
+        </td>
       </tr>
     {% endfor %}
     </tbody>
   </table>
 </div>
 
+{% if is_owner %}
 <div class="card shadow-sm mb-3"><div class="card-body">
   <h6>Upload a new version</h6>
   <form method="post" action="{{ url_for('docs.new_version', doc_id=doc.id) }}"
@@ -32,9 +49,12 @@
     <button class="btn btn-primary">Upload</button>
   </form>
 </div></div>
+{% endif %}
 
 <form method="post" action="{{ url_for('docs.delete', doc_id=doc.id) }}"
       onsubmit="return confirm('Delete this document and ALL its versions permanently?');">
-  <button class="btn btn-outline-danger">Delete document</button>
+  <button class="btn btn-outline-danger">
+    {% if is_owner %}Delete document{% else %}Delete as inappropriate{% endif %}
+  </button>
 </form>
 {% endblock %}

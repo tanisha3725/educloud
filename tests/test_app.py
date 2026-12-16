@@ -116,18 +116,6 @@ def test_student_cannot_open_admin_pages(client):
     assert client.get("/admin/").status_code == 403
 
 
-def test_admin_cannot_download_student_files(client, app):
-    register(client, "Asha", "asha@example.com")
-    login(client, "asha@example.com")
-    upload(client)
-    doc_id = doc_id_by_title(app, "Degree Certificate")
-    client.get("/logout")
-    register(client, "Admin", "admin@example.com")
-    make_admin(app, "admin@example.com")
-    login(client, "admin@example.com")
-    assert client.get(f"/documents/{doc_id}/download").status_code == 403
-
-
 def test_admin_can_deactivate_student(client, app):
     register(client, "Admin", "admin@example.com")
     make_admin(app, "admin@example.com")
@@ -147,6 +135,41 @@ def test_delete_document(client, app):
     login(client, "asha@example.com")
     upload(client)
     doc_id = doc_id_by_title(app, "Degree Certificate")
+    r = client.post(f"/documents/{doc_id}/delete", follow_redirects=True)
+    assert b"Document deleted" in r.data
+    assert client.get(f"/documents/{doc_id}").status_code == 404
+
+
+def test_admin_can_view_but_not_download_and_it_is_logged(client, app):
+    register(client, "Asha", "asha@example.com")
+    login(client, "asha@example.com")
+    upload(client)
+    doc_id = doc_id_by_title(app, "Degree Certificate")
+    client.get("/logout")
+    register(client, "Admin", "admin@example.com")
+    make_admin(app, "admin@example.com")
+    login(client, "admin@example.com")
+    assert client.get(f"/documents/{doc_id}").status_code == 200
+    r = client.get(f"/documents/{doc_id}/view")
+    assert r.status_code == 200
+    assert r.data == PDF
+    assert client.get(f"/documents/{doc_id}/download").status_code == 403
+    with app.app_context():
+        actions = [row["action"] for row in get_db().execute("SELECT action FROM activity")]
+    assert "admin_view" in actions
+    assert "admin_open" in actions
+    assert "admin_access" in actions
+
+
+def test_admin_can_delete_inappropriate_document(client, app):
+    register(client, "Asha", "asha@example.com")
+    login(client, "asha@example.com")
+    upload(client)
+    doc_id = doc_id_by_title(app, "Degree Certificate")
+    client.get("/logout")
+    register(client, "Admin", "admin@example.com")
+    make_admin(app, "admin@example.com")
+    login(client, "admin@example.com")
     r = client.post(f"/documents/{doc_id}/delete", follow_redirects=True)
     assert b"Document deleted" in r.data
     assert client.get(f"/documents/{doc_id}").status_code == 404
